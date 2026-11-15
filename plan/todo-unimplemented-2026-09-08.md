@@ -7,7 +7,7 @@ This list comes from the static audit in `plan/audit-2026-09-07.md`. Items are g
 These have grammar, AST nodes, or visitor entry points already; they mainly need generator work and tests.
 
 - **Property / accessor generation**
-  - Files: `backend/Core/Mixed.cs:27`, `backend/Core/Decl.cs:255`, `backend/Visitor/VDecl.cs:961`, `backend/Generator/HierachicalGen.cs:88–97`
+  - Files: `backend/Core/Mixed.cs:27`, `backend/Core/Decl.cs:255`, `backend/Visitor/VDecl.cs:961`, `backend/Generator/HierarchicalGen.cs:88–97`
   - Accessories are parsed but never emitted.
 
 - **Named function arguments**
@@ -87,7 +87,7 @@ Do not implement these unless `REASONS.md` is reopened.
 - `backend/Core/Extensions.cs:85–93` — `Indent2nd` unused.
 - `backend/Core/Extensions.cs:188–192` — `ForAll<T>` unused.
 - `backend/Resolver/OperatorRules.cs:53–54` — `IsScalar(Typespec?)` unused.
-- `backend/Generator/HierachicalGen.cs:88–97, 197, 203, 243, 248, 619` — empty accessor lists and the `AddAccessor` placeholder comment.
+- `backend/Generator/HierarchicalGen.cs:88–97, 197, 203, 243, 248, 619` — empty accessor lists and the `AddAccessor` placeholder comment.
 - `backend/Core/Typespec.cs:114–122` — `[Obsolete] TypespecBasic.Modifier` enum.
 - `backend/Core/Expr.cs:137, 142` — `Operand.OrderOps_Begin` / `OrderOps_End` placeholders.
 - `backend/Core/Typespec.cs:293–296` — unused `Pointer.Kind.Map` / `OrderedMap` / `MultiMap` / `OrderedMultiMap`.

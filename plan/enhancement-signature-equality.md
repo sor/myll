@@ -6,7 +6,7 @@ Status: **open**. Found in the 2026-09-29 review.
 
 Three implementations of "do these two functions have the same signature":
 
-1. `HasSameSignature` — `backend/Generator/HierachicalGen.cs:1294-1305`. Structural, via
+1. `HasSameSignature` — `backend/Generator/HierarchicalGen.cs:1294-1305`. Structural, via
    `ConversionRules.IsExactMatch`, **parameters only**.
 2. `FunctionSignaturesEqual` — `backend/Resolver/Resolver.cs:702-716`. Compares `type.Gen()`
    **strings**, parameters **plus return type**.

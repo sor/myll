@@ -54,7 +54,7 @@ The current backend generates bitwise operators for `[flags]` enums, but it does
 ## Salvage: class emission
 
 `oldCodeGen/CodeGen/MyLang.cs` contains a `MyClass` emitter that walks `private:`/`protected:`/`public:` sections and emits fields, constructors, methods, and destructors in access order.
-The current generator already does this in `backend/Generator/HierachicalGen.cs`, but the old code is much smaller and easier to read as a reference.
+The current generator already does this in `backend/Generator/HierarchicalGen.cs`, but the old code is much smaller and easier to read as a reference.
 
 Key pieces:
 
@@ -68,7 +68,7 @@ The automatic initializer-list construction is especially useful because the cur
 ## Salvage: namespace wrapping
 
 `oldCodeGen/CodeGen/MyLang.cs` has a `MyNamespace` wrapper that emits `namespace X { ... }` and aggregates children.
-This matches the current namespace handling in `backend/Generator/HierachicalGen.cs`, but the old model is self-contained and could be used in unit tests for the generator in isolation.
+This matches the current namespace handling in `backend/Generator/HierarchicalGen.cs`, but the old model is self-contained and could be used in unit tests for the generator in isolation.
 
 ## Salvage: string formatting helpers
 
@@ -82,7 +82,7 @@ They are only useful if the project wants a tiny, consistent formatting helper t
 
 ## Recommended first steps
 
-1. Port the enum reflection pattern from `oldCodeGen/CodeGen/MyEnum.cs` into `backend/Generator/HierachicalGen.cs` or a new `backend/Generator/EnumGen.cs`.
+1. Port the enum reflection pattern from `oldCodeGen/CodeGen/MyEnum.cs` into `backend/Generator/HierarchicalGen.cs` or a new `backend/Generator/EnumGen.cs`.
    Start with `std::to_string` and `operator<<`, guarded by whether the enum is auto-indexed or manually valued.
 2. Use the `IMyLang` multi-view interface as a design reference the next time the generator is refactored.
 3. Use the `MyCtor` initializer-list generation as a reference when wiring up the existing `initList` grammar rule.

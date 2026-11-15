@@ -64,7 +64,7 @@ Key lookup machinery in Resolver.cs:
 - `Scope` (Core/Scope.cs): `children` is `Dictionary<string, List<ScopeLeaf>>`
   (a name may map to several leaves = in-module overloads); `importedScopes`,
   `importedNames` (single-name usings); `UpToGlobal`/`UpToNamespace`.
-- Generator (HierachicalGen.cs): `AddVar` (497) — module-scope `[hide]` vars
+- Generator (HierarchicalGen.cs): `AddVar` (497) — module-scope `[hide]` vars
   emit as `static` in the .cpp only (internal linkage, duplicates legal);
   `[ct]` → constexpr (no symbol); const-typed → not extern; `[extern]` → decl
   only. `AddFunc` (655) — `IsInlined = IsInline || IsTemplateUp`;

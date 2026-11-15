@@ -31,7 +31,7 @@ Status: **open**. Found in the 2026-09-29 review.
 
 63 lines in backend+frontend. Compact inventory by file (from the 2026-09-29 review):
 
-- `backend/Generator/HierachicalGen.cs`: 314, 389 (ISourceLines perf), 727 (tplImpl — covered by
+- `backend/Generator/HierarchicalGen.cs`: 314, 389 (ISourceLines perf), 727 (tplImpl — covered by
   `enhancement-generator-structure.md`), 775 (move inlines to header bottom), 1353 (parameterizable
   ctor counts)
 - `backend/Generator/ExprFormatting.cs`: 16, 17 (`.*`/`->*` — covered by

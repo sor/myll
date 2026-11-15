@@ -35,8 +35,8 @@ clang++: `error: base class has incomplete type` at `class Derived : public Base
 
 ## Root cause
 
-`HierachicalGen` emits every forward declaration in `protoEarly`, then emits full class definitions in
-`hierarchicalDecl` **in source order** (around `backend/Generator/HierachicalGen.cs:973`). No pass
+`HierarchicalGen` emits every forward declaration in `protoEarly`, then emits full class definitions in
+`hierarchicalDecl` **in source order** (around `backend/Generator/HierarchicalGen.cs:973`). No pass
 topologically reorders structurals by base-class dependency. Forward declarations satisfy name
 lookup (so Myll-side resolution is fine) but not C++ inheritance, which needs a complete type.
 
@@ -53,7 +53,7 @@ Implemented as a two-part change (no generator-side sorting):
    left to the includes. Special cases diagnosed: self-inheritance, inheritance of an enclosing
    class, inheritance of a class nested inside the derived one, and cycles (sort cannot drain), all
    as errors.
-2. **Nested-type emission in source order** (`HierachicalGen`): the `hierarchicalDecl` bucket became
+2. **Nested-type emission in source order** (`HierarchicalGen`): the `hierarchicalDecl` bucket became
    an `OrderedAccessSourceLines` — nested classes/structs/unions/enums emit in declaration order
    with access specifiers at change points instead of priv/prot/pub groups. This is what makes
    mixed-access-section inheritance (`[priv]` derived after `[pub]` base in one class) orderable at

@@ -62,7 +62,7 @@ Several constructs are parsed and represented in `oldParser` but are stubbed or 
 - `prop` declarations: oldParser has `prop_expr` and `MyProperty`. The current grammar only has accessors attached to `var`/`field`/`const` through `accessorDef`.
 - `static { ... }` blocks inside classes.
 - `fields { ... }` grouping blocks.
-- Current gap: `backend/Generator/HierachicalGen.cs` has no `AddAccessor` method, so accessors are parsed but omitted from output.
+- Current gap: `backend/Generator/HierarchicalGen.cs` has no `AddAccessor` method, so accessors are parsed but omitted from output.
 
 ### Loops and iteration
 
@@ -98,6 +98,6 @@ Several constructs are parsed and represented in `oldParser` but are stubbed or 
 ## Recommended first steps
 
 1. Use `oldParser/Type.cs` mappings to fill in `Map`, set, and multiset support in `backend/Core/Typespec.cs`.
-2. Use the old `prop` model when wiring property accessors into `backend/Generator/HierachicalGen.cs`.
+2. Use the old `prop` model when wiring property accessors into `backend/Generator/HierarchicalGen.cs`.
 3. Use the range/each loop, constructor initializer list, and attribute syntax as references when extending the current grammar and visitor.
 4. Treat `oldParser/Core/Library.cs` and `Scope.cs` as idea references only when designing a real symbol layer on top of the current `backend/Core/` AST.

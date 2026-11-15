@@ -4,14 +4,14 @@
 
 | File | Purpose | Lines |
 |------|---------|-------|
-| `HierachicalGen.cs` | Main C++ generator for declarations; receives `ModuleContext` and `moduleRawImports` | ~559 |
+| `HierarchicalGen.cs` | Main C++ generator for declarations; receives `ModuleContext` and `moduleRawImports` | ~559 |
 | `ExprFormatting.cs` | Operator-to-C++ format strings | ~82 |
 | `StmtFormatting.cs` | Statement/type format strings | ~125 |
 
 ## What Works
 
 ### Declaration Ordering
-`HierachicalGen` organizes output into:
+`HierarchicalGen` organizes output into:
 1. Prototypes / forward declarations
 2. Type definitions (enums, structs, classes)
 3. Static members

@@ -61,7 +61,7 @@ Tracked modifications:
 backend/ModuleContext.cs
 backend/Core/Decl.cs
 backend/Core/Stmt.cs
-backend/Generator/HierachicalGen.cs
+backend/Generator/HierarchicalGen.cs
 backend/Generator/StmtFormatting.cs
 backend/Resolver/Resolver.cs
 backend/Resolver/Unresolved.cs

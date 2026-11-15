@@ -42,7 +42,7 @@ means "all manual, no backing field".
 
 ## Root cause
 
-`HierachicalGen.AddVar` (`backend/Generator/HierachicalGen.cs:497-653`) never reads `obj.accessor`.
+`HierarchicalGen.AddVar` (`backend/Generator/HierarchicalGen.cs:497-653`) never reads `obj.accessor`.
 The `accessorDecl`/`accessorImpl` output buckets exist and are concatenated into the output, but no
 `Add*` method ever writes to them. The visitor parses and stores accessors correctly
 (`backend/Visitor/VDecl.cs:1148`, `backend/Visitor/VExt.cs:309-318`); the resolver resolves bodies

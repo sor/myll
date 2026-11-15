@@ -111,7 +111,7 @@ Decisions (settled 2026-10-04):
   each with a note on the other definition. `ValidateModuleDecls` no longer classifies a
   specialization against its own primary or a sibling specialization of the same primary as
   a redefinition; the guard owns those pairs.
-- Emission: `EmitVarSpecialization` in `HierachicalGen`. A runtime (non-const) module-scope
+- Emission: `EmitVarSpecialization` in `HierarchicalGen`. A runtime (non-const) module-scope
   specialization is an inline variable (`template<> inline int rt<int> = 5;`): C++ offers no
   declaration/definition split for specializations (re-defining one is an error), so inline
   is the only header-safe form. The primary's out-of-line definition no longer repeats its

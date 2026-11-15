@@ -35,7 +35,7 @@ interface ITplParams
 ### Other consumers of the template list
 
 - `backend/Core/Decl.cs` - `Decl.IsTemplateUp` and `Decl.BuildQualifiedName` use `ITplParams` to walk enclosing scopes.
-- `backend/Generator/HierachicalGen.cs` - generation uses `TplParams` directly (no scope access).
+- `backend/Generator/HierarchicalGen.cs` - generation uses `TplParams` directly (no scope access).
 - `backend/Resolver/OperatorResolver.cs` - uses `owner.TplParams` for class-template operator return-type substitution.
 - `backend/Transform/ComparisonModeTransformer.cs` - builds default comparison functions from `structural.TplParams`.
 - `backend/Visitor/VDecl.cs` and `backend/Visitor/VExpr.cs` - parse-tree construction populates `TplParams`.
@@ -104,7 +104,7 @@ The existing field names (`funcScope`, `varScope`, `scope`) are kept as-is. `fun
 - Update `Decl.IsTemplateUp`: change `cur.decl is ITplParams curStruct` and `curStruct.TplParams.Count` to use `ITemplatedDecl`.
 - Update `Decl.BuildQualifiedName`: change the cast and access from `ITplParams` to `ITemplatedDecl`.
 
-### 2. `backend/Generator/HierachicalGen.cs`
+### 2. `backend/Generator/HierarchicalGen.cs`
 
 - In `AddHierarchical`, change the cast `gen.hierarchical is ITplParams hierWithTpl` to `is ITemplatedDecl hierWithTpl`.
 - No other generator code touches the scope, so only the interface name changes.
@@ -137,7 +137,7 @@ The existing field names (`funcScope`, `varScope`, `scope`) are kept as-is. `fun
 
 A final search for `ITplParams` across `backend/` should return only the renamed definition and its new usages. Expected files with name changes:
 - `backend/Core/Decl.cs`
-- `backend/Generator/HierachicalGen.cs`
+- `backend/Generator/HierarchicalGen.cs`
 - `backend/Resolver/TemplateInference.cs`
 - `backend/Transform/TemplateParamTransformer.cs`
 

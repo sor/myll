@@ -46,7 +46,7 @@ The frontend (`Program.cs`) has clear stages:
 - Lambda bodies
 
 ### Bucket-Based Generator
-`HierachicalGen` separates declarations by access level (`public`, `protected`, `private`) and category, producing well-ordered C++ output.
+`HierarchicalGen` separates declarations by access level (`public`, `protected`, `private`) and category, producing well-ordered C++ output.
 
 ## Major Architectural Issues
 

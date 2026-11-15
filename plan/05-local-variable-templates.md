@@ -11,7 +11,7 @@ At module/class scope, `backend/Visitor/VDecl.cs` handles the template parameter
 - It pushes a dedicated `varScope` so the template parameter names are visible in the type and initializer without leaking.
 - It stores the parameters in `Core.VarDecl.TplParams`.
 - `backend/Transform/TemplateParamTransformer.cs` then injects hidden `TplParamDecl` symbols into `varScope` for resolution.
-- `backend/Generator/HierachicalGen.cs` emits `template <typename ...>` around the generated variable.
+- `backend/Generator/HierarchicalGen.cs` emits `template <typename ...>` around the generated variable.
 
 At local scope, `backend/Visitor/VStmt.cs::VisitDefVar` currently ignores `q.tplParams()` entirely.
 This is a bug: code such as `var int x<T> = 42;` inside a function parses and silently drops the `<T>`, producing a plain local variable.
@@ -72,7 +72,7 @@ For the rejection path, do not extend these types:
 
 ### 4. Code generation impact
 
-`backend/Generator/HierachicalGen.cs::AddVar` (`backend/Generator/HierachicalGen.cs:566-578`) only sees `VarDecl` nodes that are children of a `Hierarchical` declaration.
+`backend/Generator/HierarchicalGen.cs::AddVar` (`backend/Generator/HierarchicalGen.cs:566-578`) only sees `VarDecl` nodes that are children of a `Hierarchical` declaration.
 Local variables are emitted by `VarStmt.Gen()` (`backend/Core/Stmt.cs:56-94`), which never sees template parameters.
 Therefore, no generator changes are required.
 

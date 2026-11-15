@@ -93,7 +93,7 @@ public override IEnumerable<Stmt> EnumerateDF {
 
 ### 7. Implement Missing Generator Methods
 
-- **`AddOperator`** in `HierachicalGen.cs` for operator overloading — 1 hour
+- **`AddOperator`** in `HierarchicalGen.cs` for operator overloading — 1 hour
 - **Accessor/property generation** (currently parsed but skipped) — 2–4 hours
 - **Subclass/inheritance generation** (partially implemented) — 2–4 hours
 
@@ -138,7 +138,7 @@ public override IEnumerable<Stmt> EnumerateDF {
 
 ### 13. Attach Source Locations to Compiler Errors
 
-**Files:** `backend/Generator/HierachicalGen.cs`, `backend/Visitor/*.cs`, `backend/Core/Node.cs` (or wherever AST nodes store token/line info)
+**Files:** `backend/Generator/HierarchicalGen.cs`, `backend/Visitor/*.cs`, `backend/Core/Node.cs` (or wherever AST nodes store token/line info)
 **Impact:** User-facing errors (invalid attribute combinations, duplicate declarations, unsupported constructs, etc.) currently report only a message. The user has to search the file manually.
 **Estimated Effort:** 4–8 hours
 

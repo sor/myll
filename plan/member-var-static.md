@@ -51,7 +51,7 @@ spelling.
    `TplSpec` survives the transform untouched; `TplParams` is the post-transform
    unbound list — either member signals a member variable template.
 
-2. **`backend/Generator/HierachicalGen.cs` — `AddVar`**:
+2. **`backend/Generator/HierarchicalGen.cs` — `AddVar`**:
    - `bool isStatic = obj.IsStatic;` — drop `|| (isInsideStruct && obj.TplParams.Count > 0)`.
    - Implicit-`[ct]` rule (line ~635) gains the const-qualifier arm:
      ```csharp

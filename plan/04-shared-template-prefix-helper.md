@@ -2,7 +2,7 @@
 
 ## Context
 
-Variable templates were added recently. `backend/Generator/HierachicalGen.cs` now builds the `template <typename T>` prefix in at least five places:
+Variable templates were added recently. `backend/Generator/HierarchicalGen.cs` now builds the `template <typename T>` prefix in at least five places:
 
 - `AddVar` (lines 567-578) for variable-template declarations and out-of-line definitions.
 - `AddFunc` (lines 702-721) for function-template prototypes/declarations and implementations.

@@ -135,7 +135,7 @@ Then implement **Option B for `Expr` only** in a spike branch, run the golden te
 ### Phase 0 — Rename skeleton
 
 1. Rename class `HierarchicalGen` → `Generator`.
-2. Rename `backend/Generator/HierachicalGen.cs` → `backend/Generator/Generator.Hierarchical.cs`.
+2. Rename `backend/Generator/HierarchicalGen.cs` → `backend/Generator/Generator.Hierarchical.cs`.
 3. Update `frontend/Program.cs` to use `new Generator(context).GenerateModule()`.
 4. Update any remaining `HierarchicalGen` references.
 5. Build + test. No output changes. Commit.

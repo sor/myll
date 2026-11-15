@@ -130,7 +130,7 @@ The helper must not crash when `explicitArgs` is `null`; treat it as an empty li
 - Rename the `templateArityMismatchCalls` hash set to `templateMismatchCalls` and rename `ReportTemplateArityMismatch` to `ReportTemplateMismatch`.
   The new helper should produce either the existing count message or a new kind-specific message.
 
-### 4.4 `/home/sor/myll/backend/Generator/HierachicalGen.cs`
+### 4.4 `/home/sor/myll/backend/Generator/HierarchicalGen.cs`
 
 - Replace every hard-coded `"typename " + p.name` with a call to a new generator helper, for example `p.GenTemplateParameter()`.
 - The helper emits:

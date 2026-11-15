@@ -92,7 +92,7 @@ func log<T...>( T args ) { impl( (forward) args ); }             // Myll-authore
    deduced packs collect lists.
 7. `Resolver` overload loop: pack absorption on arity; preference rules.
 8. `TypeChecker`: pack-misuse validation; pack-param-not-last rejection.
-9. `HierachicalGen`: `typename... T` in template headers; `(forward)` cast
+9. `HierarchicalGen`: `typename... T` in template headers; `(forward)` cast
    pack detection emits `std::forward<Args>(args)...`; `Arg.Gen` expands
    pack-typed call args.
 10. Std bindings: `std_format` gains `format<T...>`; `std_print` gains

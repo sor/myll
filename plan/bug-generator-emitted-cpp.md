@@ -24,7 +24,7 @@ public:
 ```
 
 The `extern ` prefix is built unconditionally
-(`backend/Generator/HierachicalGen.cs:685-690`, `:785-792`) and the in-struct path declares the
+(`backend/Generator/HierarchicalGen.cs:685-690`, `:785-792`) and the in-struct path declares the
 function inside the class body, where `extern` is invalid C++. On the same path a provided body is
 silently discarded (guarded by `if( !isExternal )` at `:794`).
 
@@ -37,7 +37,7 @@ declarations belong in prototype modules or extern classes.
 `class Box<T> { [static] field int count = 0; }` emits the out-of-class definition
 `int Box<T>::count = 0;` **without** a `template <typename T>` prefix — clang rejects it
 (`'T' was not declared in this scope`). Root: `hasTpl` only inspects the variable's *own*
-`TplParams` (`backend/Generator/HierachicalGen.cs:636-652`); the enclosing class's template parameters
+`TplParams` (`backend/Generator/HierarchicalGen.cs:636-652`); the enclosing class's template parameters
 are never prepended. The TODO at `:727` acknowledges the gap. Untested: no case, stdlib file, or
 coreutil app has this combination (`[static, inline]` / `[static, ct]` work because they become
 inline variables).

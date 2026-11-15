@@ -86,7 +86,7 @@ The existing `UnwrapAlias` helper in `ConversionRules` must continue to work aft
 
 ## 5. Generator changes
 
-`backend/Generator/HierachicalGen.AddAlias` currently emits:
+`backend/Generator/HierarchicalGen.AddAlias` currently emits:
 
 ```csharp
 string ret = Format(

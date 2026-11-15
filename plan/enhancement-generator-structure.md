@@ -2,7 +2,7 @@
 
 Status: **open**. Found in the 2026-09-29 review.
 
-All items in `backend/Generator/HierachicalGen.cs` unless noted. Behavior-preserving refactor; the
+All items in `backend/Generator/HierarchicalGen.cs` unless noted. Behavior-preserving refactor; the
 golden suite is the gate.
 
 ## Findings and fixes
@@ -24,7 +24,7 @@ golden suite is the gate.
    `backend/Core/Dialect.cs:281-285` although it is.
 
 4. **Magic-indexed format slots** (`backend/Generator/StmtFormatting.cs:46-54`). `VarFormat[0..]` is
-   consumed across three files (`HierachicalGen.cs:622-647`, `backend/Core/Stmt.cs:83-92`,
+   consumed across three files (`HierarchicalGen.cs:622-647`, `backend/Core/Stmt.cs:83-92`,
    `backend/Core/Typespec.cs:248/261/281` uses `VarFormat[5]` as the `typename` fragment). Inserting
    a slot shifts every call site silently. → Named fragment constants (or a small struct) per slot,
    keeping composition via `String.Format`.
@@ -45,7 +45,7 @@ golden suite is the gate.
    "must have a body" error block (repeated 6 times across `:796-800, :819-824, :921-926,
    :938-943, :1381-1386, :1393-1398`). → Extract a shared function-like emitter used by both.
 
-8. **Rename `HierachicalGen` → `HierarchicalGen`** (the class is already spelled correctly; the
+8. **Rename `HierarchicalGen` → `HierarchicalGen`** (the class is already spelled correctly; the
    *file* is the typo). Referenced in 3 `.cs` files (`Core/Decl.cs`, `Generator/ModuleGenerator.cs`,
    the file itself) and ~19 markdown files. No code references the path, so the rename is low-risk;
    sweep the docs in the same commit.
@@ -58,7 +58,7 @@ golden suite is the gate.
 - Every step: `dotnet test testing/` green with **unchanged** goldens, `bash
   frontend/coreutil/make_coreutil.sh` clean.
 - Grep checks: no `"template <"` literal outside `StmtFormatting`; no raw C++ keyword strings in
-  `Gen()` methods; `Hierachical` appears only in git history.
+  `Gen()` methods; `Hierarchical` appears only in git history.
 
 ## Risk
 

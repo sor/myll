@@ -74,7 +74,7 @@ Implemented Myll `convert` declarations for user-defined conversions.
 The endboss resolver and type-checker now provide enough context (resolved declarations, attribute merging, and conversion ranking) to implement `convert` without locking in bad structural decisions.
 
 ### Files
-`backend/Visitor/VDecl.cs`, `backend/Generator/HierachicalGen.cs`, `backend/Resolver/TypeChecker.cs`, `backend/Resolver/ConversionRules.cs`, `backend/Core/Dialect.cs`, `backend/Core/Decl.cs`, `backend/Transform/DefaultAttributesTransformer.cs`, `std/std_string.decl.myll`.
+`backend/Visitor/VDecl.cs`, `backend/Generator/HierarchicalGen.cs`, `backend/Resolver/TypeChecker.cs`, `backend/Resolver/ConversionRules.cs`, `backend/Core/Dialect.cs`, `backend/Core/Decl.cs`, `backend/Transform/DefaultAttributesTransformer.cs`, `std/std_string.decl.myll`.
 
 ### Where to find tests
 `testing/cases/convert/`.

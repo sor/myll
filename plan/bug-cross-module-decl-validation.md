@@ -56,7 +56,7 @@ func f( int x ) -> void { }
 `FunctionSignaturesEqual` / `StructorSignaturesEqual` compare `type.Gen()` output, which depends on
 dialect pointer templates and formatting. Distinct types that format identically compare equal; the
 semantics silently diverge from the generator's structural `HasSameSignature`
-(`backend/Generator/HierachicalGen.cs:1294-1305`). See `enhancement-signature-equality.md` for the
+(`backend/Generator/HierarchicalGen.cs:1294-1305`). See `enhancement-signature-equality.md` for the
 shared helper.
 
 ## Fix plan

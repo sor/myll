@@ -33,7 +33,7 @@ Two repros verified.
 2. **`[implicit]` clobber on `ctor initlist`.** `BuildSpecialConstructor` merges `[implicit]` into the
    special ctor (`backend/Visitor/VDecl.cs:834`). If the user also writes an attribute block, the
    replace-semantics of `AssignAttribs` wipe the merged `[implicit]`; the generator then emits
-   `explicit` (`backend/Generator/HierachicalGen.cs:1353-1357`) and copy-list-initialization
+   `explicit` (`backend/Generator/HierarchicalGen.cs:1353-1357`) and copy-list-initialization
    `S s = {1,2};` fails deep in C++ with an unhelpful error.
 
 3. **Dead `[default]`/`[delete]` ctor-body check.** `VisitDefCtor` checks
@@ -42,7 +42,7 @@ Two repros verified.
    Verified: `[default] ctor() { }` (`tmp/review/ctor_default_body.myll`) compiles without a
    diagnostic and the body is silently dropped — the generator emits `C() = default;` and skips the
    body. The function path is covered generator-side (`AddFunc`,
-   `backend/Generator/HierachicalGen.cs:740-747`); the constructor path is not.
+   `backend/Generator/HierarchicalGen.cs:740-747`); the constructor path is not.
 
    **FIXED 2026-09-30 (Stage 0):** the check moved to the resolver stage (`TypeChecker.ValidateDecl`'s
    `Structor` arm, after attributes are applied). Visitor/generator-stage placements bail the

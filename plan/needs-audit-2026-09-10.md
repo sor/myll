@@ -7,7 +7,7 @@ New features are intentionally out of scope until these are addressed.
 ## Recently completed
 
 - `backend/Core/Expr.cs` — `Discard.Gen()` no longer throws; it emits a stub C++ expression with a comment so the C++ compiler reports a readable error if a discard escapes lowering.
-- `backend/Generator/HierachicalGen.cs` — `[default]` on free functions is rejected with a Myll diagnostic instead of emitting invalid C++.
+- `backend/Generator/HierarchicalGen.cs` — `[default]` on free functions is rejected with a Myll diagnostic instead of emitting invalid C++.
 - `backend/Visitor/VStmt.cs` — switch `case` and `default` blocks now honor `Dialect.SwitchFallthrough` (`ImplicitBreak` / `ImplicitFallthrough` / `Explicit`).
 - Added `testing/SwitchFallthroughTests.cs` and `testing/cases/default_free_function_fail/` regression coverage.
 
