@@ -696,7 +696,10 @@ namespace Myll
 		{
 			Scope parent = scopeStack.Peek();
 			if( parent.decl is not Structural structuralParent )
-				throw new Exception( "convert declarations are only allowed inside a class or struct" );
+				throw new DiagnosticException( new Diagnostic(
+					c.ToSrcPos(),
+					DiagnosticKind.Error,
+					"convert declarations are only allowed inside a class or struct" ) );
 
 			// Determine direction: `convert -> T` is an operator, `convert <- T` is a
 			// converting constructor.

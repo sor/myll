@@ -128,6 +128,24 @@ namespace Myll.Resolver
 			}
 		}
 
+		// Class-only attributes on free functions are plausible typos; the
+		// generated C++ would fail to compile without a hint why.
+		private void ValidateClassOnlyAttributes( Func func )
+		{
+			if( func.IsInStruct )
+				return;
+
+			if( func.kind == Func.Kind.Convert )
+				return;
+
+			if( func.IsVirtual )
+				AddError( func, "[virtual] is only valid on class members" );
+			if( func.IsAbstract )
+				AddError( func, "[abstract] is only valid on class members" );
+			if( func.IsOverride )
+				AddError( func, "[override] is only valid on class members" );
+		}
+
 		private void ValidateDecl( Decl decl )
 		{
 			switch( decl ) {
@@ -135,6 +153,7 @@ namespace Myll.Resolver
 				ValidatePackShape( func.TplParams, func.paras, func );
 				if( func.kind == Func.Kind.Convert )
 					ValidateConvertAttributes( func );
+				ValidateClassOnlyAttributes( func );
 				if( IsAutoKind( func.retType ) )
 					InferReturnType( func );
 				if( func.body != null ) {

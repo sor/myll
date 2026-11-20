@@ -82,6 +82,26 @@ Widget::Widget(int a, int b)
 void A::C::do_b(A::B* b) const
 {
 }
+int Nested::main()
+{
+    return 5;
+}
+int MultiBase::scale(int x)
+{
+    return x * 2;
+}
+int MultiBase::scale(int x, int y)
+{
+    return x + y;
+}
+int MultiDerived::scale(int x, int y)
+{
+    return x * y;
+}
+int MultiDerived::scale(int x, int y, int z)
+{
+    return x + y + z;
+}
 int Base::baseOnly()
 {
     return _baseField;
@@ -234,6 +254,19 @@ int useBaseReference(Base& b)
 }
 int check_inheritance()
 {
+    if( Nested::main() != 5 ) {
+        return 10;
+    }
+    MultiDerived m{};
+    if( m.scale( 2, 3 ) != 6 ) {
+        return 11;
+    }
+    if( m.scale( 3 ) != 6 ) {
+        return 12;
+    }
+    if( m.scale( 1, 2, 3 ) != 6 ) {
+        return 13;
+    }
     Derived d{};
     if( d.baseOnly() != 7 ) {
         return 1;

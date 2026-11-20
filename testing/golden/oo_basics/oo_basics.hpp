@@ -24,6 +24,8 @@ class PubVirt;
 class Multi;
 class Widget;
 class A;
+class MultiBase;
+class MultiDerived;
 class Base;
 class Derived;
 class AbstractBase
@@ -137,6 +139,24 @@ public:
     class B
     {
     };
+};
+namespace Nested
+{
+    int main();
+}
+class MultiBase
+{
+public:
+    int scale(int x);
+    int scale(int x, int y);
+};
+class MultiDerived : public MultiBase
+{
+    using base = MultiBase;
+public:
+    int scale(int x, int y);
+    int scale(int x, int y, int z);
+    using MultiBase::scale;
 };
 class Base
 {

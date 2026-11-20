@@ -1,5 +1,31 @@
 module oo_basics;
 
+// A main inside a namespace is not a program entry point; it is just a
+// function named main.
+namespace Nested {
+	func main() -> int => 5;
+}
+
+class MultiBase
+{
+[pub]:
+	method scale( int x ) -> int => x * 2;
+	method scale( int x, int y ) -> int => x + y;
+}
+
+// Unhiding works per name: the [shadow] on one overload would hide every
+// base overload, but the [unshadow] on the other opts the whole name back
+// in (C++ using-declarations semantics).
+class MultiDerived : MultiBase
+{
+[pub]:
+	[shadow]
+	method scale( int x, int y ) -> int => x * y;
+
+	[unshadow]
+	method scale( int x, int y, int z ) -> int => x + y + z;
+}
+
 class Base
 {
 	field int _baseField = 7;
@@ -23,6 +49,19 @@ func useBaseReference( Base & b ) -> int => b.compute( 4 );
 
 func check_inheritance() -> int
 {
+	if( Nested::main() != 5 )
+		return 10;
+
+	var MultiDerived m;
+	if( m.scale( 2, 3 ) != 6 ) // the derived overload
+		return 11;
+
+	if( m.scale( 3 ) != 6 ) // the base overload through the unhiding
+		return 12;
+
+	if( m.scale( 1, 2, 3 ) != 6 ) // the derived triple overload
+		return 13;
+
 	var Derived d;
 
 	if( d.baseOnly() != 7 )

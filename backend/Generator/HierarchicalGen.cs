@@ -153,7 +153,20 @@ namespace Myll.Generator
 		private bool IsEntryPointForModule( Func obj )
 			=> obj.name == "main"
 			&& !obj.IsInStruct
+			// The program entry point must live at module scope: a `main`
+			// inside a namespace is just a function named main.
+			&& obj.scope?.parent?.decl is GlobalNamespace
 			&& context?.IsMainModule == true
+			&& (obj.kind == Func.Kind.Function || obj.kind == Func.Kind.Procedure);
+
+		// A plausible mistake deserves a heads-up: the user namespaced their
+		// app and left `main` inside the namespace. It is not an error
+		// (the name is legal), but the intent was probably an entry point.
+		private bool IsNamespacedMain( Func obj )
+			=> obj.name == "main"
+			&& !obj.IsInStruct
+			&& context?.IsMainModule == true
+			&& obj.scope?.parent?.decl is not GlobalNamespace
 			&& (obj.kind == Func.Kind.Function || obj.kind == Func.Kind.Procedure);
 
 		private static bool IsStdSpanType( TypespecNested nested )
@@ -889,6 +902,12 @@ bool isInsideStruct   = obj.IsInStruct;
 			                  + (obj.IsNoexcept    ? " noexcept" : "");
 
 			bool isMainEntry = IsEntryPointForModule( obj );
+			if( isMainEntry == false && IsNamespacedMain( obj ) )
+				Diagnostics.Add( new Diagnostic(
+					obj.srcPos,
+					DiagnosticKind.Warning,
+					"main inside a namespace is not a program entry point; move it to module scope" ) );
+
 			string argvType  = "";
 			string argName   = "";
 			string localType = "";
@@ -900,7 +919,7 @@ bool isInsideStruct   = obj.IsInStruct;
 				paramString = Format( "int myll_argc, {0} myll_argv[]", argvType );
 
 			if( obj.kind == Func.Kind.Convert ) {
-				AddConversionOperator( obj, prefix, declSuffix, hasTpl, isInlined, isExternal, isInsideStruct, targetDecl, targetImpl, targetProto );
+				AddConversionOperator( obj, prefix, declSuffix, implSuffix, hasTpl, isInlined, isExternal, isInsideStruct, targetDecl, targetImpl, targetProto );
 				return;
 			}
 
@@ -1323,6 +1342,7 @@ bool isInsideStruct   = obj.IsInStruct;
 			Func         obj,
 			string       prefix,
 			string       declSuffix,
+			string       implSuffix,
 			bool         hasTpl,
 			bool         isInlined,
 			bool         isExternal,
@@ -1366,7 +1386,9 @@ bool isInsideStruct   = obj.IsInStruct;
 				indentImpl,
 				qual,
 				targetType,
-				declSuffix );
+				// C++ rejects override on out-of-line definitions, so the
+				// implementation repeats only const/noexcept.
+				implSuffix );
 
 			if( isInlined || isExternal || hasTpl ) {
 				if( !isInsideStruct ) {
@@ -1628,7 +1650,7 @@ bool isInsideStruct   = obj.IsInStruct;
 		/// </summary>
 		private static void AddHiddenBaseMethodUsings( Structural structural, HierarchicalGen gen )
 		{
-			List<Func> derivedFuncs = structural.children
+List<Func> derivedFuncs = structural.children
 				.OfType<Func>()
 				.Where( f => !IsUnhidableSpecialMember( f ) )
 				.ToList();
@@ -1636,12 +1658,13 @@ bool isInsideStruct   = obj.IsInStruct;
 			if( derivedFuncs.Count == 0 )
 				return;
 
-			HashSet<string> processed = new();
-
-			foreach( Func derived in derivedFuncs ) {
-				string name = derived.name;
-				if( !processed.Add( name ) )
-					continue;
+			// Unhiding works per name (the C++ `using Base::name;` unhides the whole
+			// overload set), so shadow/unshadow decisions are made across the
+			// group: an explicit [unshadow] on any overload unhides the name,
+			// [shadow] on every overload opts out, and otherwise the
+			// class-level/dialect default applies.
+			foreach( IGrouping<string, Func> group in derivedFuncs.GroupBy( f => f.name ) ) {
+				string name = group.Key;
 
 				List<(BaseType Base, Func Method)> baseMethods
 					= FindBaseMethods( structural, name, new HashSet<Structural>(), gen );
@@ -1649,12 +1672,31 @@ bool isInsideStruct   = obj.IsInStruct;
 				if( baseMethods.Count == 0 )
 					continue;
 
-				bool autoUnhide = ShouldAutoUnhide( derived, structural, gen.Dialect );
+				List<Func> overloads = group.ToList();
+				bool anyUnshadow = overloads.Any( f => f.IsUnshadow );
+				bool anyShadow   = overloads.Any( f => f.IsShadow );
+				bool allShadow   = overloads.All( f => f.IsShadow );
+				bool autoUnhide  = anyUnshadow
+					|| ( !allShadow && ShouldAutoUnhide( structural, gen.Dialect ) );
+
+				// Unhiding works per name (one C++ using-declaration), so
+				// mixed [shadow]/[unshadow] overloads cannot both win: the
+				// name unhides. Point the counteracted [shadow] out instead
+				// of silently resolving the conflict.
+				if( anyUnshadow && anyShadow ) {
+					Func shadowed = overloads.First( f => f.IsShadow );
+					gen.Diagnostics.Add( new Diagnostic(
+						shadowed.srcPos,
+						DiagnosticKind.Warning,
+						String.Format(
+							"[shadow] on '{0}' is counteracted by an [unshadow] on another overload of the same name; unhiding works per name, so '{0}' unhides",
+							name ) ) );
+				}
 
 				if( baseMethods.Select( m => m.Method ).Distinct( ReferenceEqualityComparer.Instance ).Count() > 1 ) {
 					if( autoUnhide ) {
 						gen.Diagnostics.Add( new Diagnostic(
-							derived.srcPos,
+							overloads[ 0 ].srcPos,
 							DiagnosticKind.Warning,
 							String.Format(
 								"Method '{0}' is hidden by an overload in '{1}'; auto-unhiding is skipped because the name exists in multiple base classes. Consider using 'using Base::{0};' explicitly.",
@@ -1673,11 +1715,7 @@ bool isInsideStruct   = obj.IsInStruct;
 				if( owningBase.access != Access.Public || baseMethod.access != Access.Public )
 					continue;
 
-				List<Func> derivedWithName = derivedFuncs
-					.Where( f => f.name == name )
-					.ToList();
-
-				if( derivedWithName.Any( d => HasSameSignature( d, baseMethod ) ) )
+				if( overloads.Any( d => HasSameSignature( d, baseMethod ) ) )
 					continue;
 
 				string baseTypeName = owningBase.type.GenType();
@@ -1691,30 +1729,19 @@ bool isInsideStruct   = obj.IsInStruct;
 			}
 		}
 
-		private static bool ShouldAutoUnhide( Func derived, Structural structural, Dialect dialect )
+		// The class/dialect half of the unhide decision; the per-method half is
+		// made across the overload group in AddHiddenBaseMethodUsings.
+		private static bool ShouldAutoUnhide( Structural structural, Dialect dialect )
 		{
-			if( derived.IsUnshadow )    return true;
-			if( derived.IsShadow )      return false;
-			if( structural.IsUnshadow ) return true;
-			if( structural.IsShadow )   return false;
+			if( structural.IsUnshadow )
+				return true;
+			if( structural.IsShadow )
+				return false;
 			return dialect.AutoUnhideBaseMethods;
 		}
 
 		private static bool IsUnhidableSpecialMember( Func func )
 			=> func.name == "operator=" || func.name.StartsWith( "~" );
-
-		private static MultiStmt PrependInjectedNamespaceUsings( MultiStmt body, IReadOnlyList<string> usings )
-		{
-			if( usings.Count == 0 )
-				return body;
-
-			List<Stmt> stmts = usings
-				.Select( ns => new FreetextStmt( Format( "using namespace {0};", ns ) ) as Stmt )
-				.Concat( body.stmts )
-				.ToList();
-
-			return new MultiStmt( stmts, body.isScope );
-		}
 
 		private static bool IsCopyOrMoveConstructor( Structor ctor )
 		{

@@ -45,6 +45,12 @@ struct RuleOfAnyBad { // FAIL: does not satisfy the required rule-of-N
 	}
 }
 
+// Class-only attributes on free functions are plausible typos; the C++
+// compiler would reject the generated declaration without a hint why.
+[virtual] func freeVirtual() -> int => 1; // FAIL: [virtual] is only valid on class members
+[abstract] func freeAbstract() -> int => 2; // FAIL: [abstract] is only valid on class members
+[override] func freeOverride() -> int => 3; // FAIL: [override] is only valid on class members
+
 func main() -> int {
 	return 0;
 }

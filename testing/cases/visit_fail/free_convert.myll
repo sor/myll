@@ -1,0 +1,10 @@
+module free_convert;
+
+// Conversion operators are member functions; a free `convert` would emit
+// invalid C++ (a namespace-scope operator definition).
+[implicit] convert -> bool { return true; } // FAIL: convert declarations are only allowed inside a class or struct
+
+func main() -> int
+{
+	return 0;
+}
