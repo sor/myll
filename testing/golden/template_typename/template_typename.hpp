@@ -22,6 +22,12 @@ template <typename T>
 class ParamOuter;
 template <typename T>
 class ReturnOuter;
+class ArgPlain;
+template <typename K>
+class ArgWrap;
+template <typename K>
+class ArgOuter;
+class ArgInst;
 template <typename T>
 class VarOuter;
 template <typename T>
@@ -107,6 +113,36 @@ public:
         T value{};
     };
 };
+class ArgPlain
+{
+};
+template <typename K>
+class ArgWrap
+{
+public:
+    int v{};
+};
+template <typename K>
+class ArgOuter
+{
+public:
+    template <typename N>
+    class ArgInner;
+    template <typename N>
+    class ArgInner
+    {
+    public:
+        int n{};
+    };
+};
+class ArgInst
+{
+public:
+    class ArgPlain;
+    class ArgPlain
+    {
+    };
+};
 template <typename T>
 class VarOuter
 {
@@ -136,6 +172,9 @@ int checkParam();
 template <typename T>
 inline typename ReturnOuter<T>::Inner testReturn(T v);
 int checkReturn();
+template <typename T>
+inline int testTemplateArg();
+int checkTemplateArg();
 template <typename T>
 inline int testVar(T v);
 int checkVar();
@@ -179,6 +218,15 @@ inline typename ReturnOuter<T>::Inner testReturn(T v)
     typename ReturnOuter<T>::Inner result{};
     result.value = v;
     return result;
+}
+template <typename T>
+inline int testTemplateArg()
+{
+    ArgWrap<typename T::ArgPlain> a{};
+    ArgWrap<typename ArgOuter<T>::template ArgInner<int>> b{};
+    a.v = 7;
+    b.v = 3;
+    return a.v * 10 + b.v;
 }
 template <typename T>
 inline int testVar(T v)

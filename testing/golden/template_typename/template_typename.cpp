@@ -47,6 +47,10 @@ int main()
     if( result != 0 ) {
         return result;
     }
+    result = checkTemplateArg();
+    if( result != 0 ) {
+        return result;
+    }
     return 0;
 }
 int checkNestedTpl()
@@ -64,6 +68,10 @@ int checkReturn()
 {
     ReturnOuter<int>::Inner r = testReturn<int>( 42 );
     return r.value == 42 ? 0 : 1;
+}
+int checkTemplateArg()
+{
+    return testTemplateArg<ArgInst>() == 73 ? 0 : 1;
 }
 int checkVar()
 {

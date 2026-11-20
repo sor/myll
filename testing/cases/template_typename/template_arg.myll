@@ -1,0 +1,38 @@
+module template_typename;
+
+class ArgPlain {}
+
+class ArgWrap<K> {
+[pub]:
+	field int v;
+}
+
+class ArgOuter<K> {
+[pub]:
+	class ArgInner<N> {
+	[pub]:
+		field int n;
+	}
+}
+
+class ArgInst {
+[pub]:
+	class ArgPlain {}
+}
+
+// Dependent types in template-argument positions: `typename` is required
+// there (the decl-specifier exemptions do not apply), and dependent member
+// template-ids need the `template` disambiguator.
+func testTemplateArg<T>() -> int
+{
+	var ArgWrap<T::ArgPlain> a;
+	var ArgWrap<ArgOuter<T>::ArgInner<int>> b;
+	a.v = 7;
+	b.v = 3;
+	return a.v * 10 + b.v;
+}
+
+func checkTemplateArg() -> int
+{
+	return testTemplateArg<ArgInst>() == 73 ? 0 : 1;
+}
