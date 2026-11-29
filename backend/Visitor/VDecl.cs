@@ -608,16 +608,20 @@ namespace Myll
 				name      = c.typeId().Visit(),
 				access    = curAccess,
 				kind      = kind,
-				TplParams = VisitTplParams( c.tplParams() ),
 				TplSpec   = VisitTplSpec( c.tplSpec() ),
 				reqs      = VisitTypespecsNested( c.reqs?.typespecNested() ),
 			};
+
+			// The template parameter list is visited inside the class scope so
+			// that declared types may name earlier parameters (<K, K::Size n>);
+			// the types register their lookup scope at visit time.
+			PushScope( ret );
+			ret.TplParams = VisitTplParams( c.tplParams() );
 
 			if( earlyAttribs != null )
 				ret.AssignAttribs( earlyAttribs );
 
 			if( c.LCURLY() != null ) {
-				PushScope( ret );
 				{
 					// Build base specs after the class scope has been pushed so that
 					// the class's own template parameters are visible in dependent
@@ -633,18 +637,16 @@ namespace Myll
 
 					curAccess = savedAccess;
 				}
-				PopScope();
 			}
 			else {
 				ret.IsForwardDeclaration = true;
-				PushScope( ret );
 				{
 					// Same as above: base specs may reference the class's own
 					// template parameters.
 					ret.basetypes = BuildBaseSpecs( c.bases );
 				}
-				PopScope();
 			}
+			PopScope();
 
 			ValidateForwardDeclaration( ret );
 			return ret;

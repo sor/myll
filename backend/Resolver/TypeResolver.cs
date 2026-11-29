@@ -47,12 +47,13 @@ namespace Myll.Resolver
 		private Typespec? ResolveCore( Expr expr )
 		{
 			return expr switch {
-				Literal lit                         => ResolveLiteral( lit ),
-				SelfExpr self                       => self.Type,
-				ThisExpr thisExpr                   => thisExpr.Type,
-				IdExpr id                           => ResolveId( id ),
-				ScopedExpr scoped                   => ResolveScoped( scoped ),
-				FuncCallExpr call                   => ResolveFuncCall( call ),
+Literal lit                         => ResolveLiteral( lit ),
+			SelfExpr self                       => self.Type,
+			ThisExpr thisExpr                   => thisExpr.Type,
+			IdExpr id                           => ResolveId( id ),
+			ScopedExpr scoped                   => ResolveScoped( scoped ),
+			SizeofType sizeofType               => ResolveSizeofType( sizeofType.type ),
+			FuncCallExpr call                   => ResolveFuncCall( call ),
 				CastExpr cast                       => ResolveCast( cast ),
 				UnOp unOp                           => ResolveUnOp( unOp ),
 				BinOp binOp                         => ResolveBinOp( binOp ),
@@ -193,9 +194,25 @@ namespace Myll.Resolver
 			diagnostics?.Add( new Diagnostic( srcPos, DiagnosticKind.Error, message ) );
 		}
 
+		private TypespecBasic Ususize()
+			=> new() { kind = TypespecBasic.Kind.Unsigned, size = 8 };
+
+		private Typespec? ResolveSizeofType( Typespec type )
+		{
+			// The pack reinterpretation applies to the direct-bare-name form
+			// only; the sizeof grammar form is always a type.
+			if( type is TypespecBasic { kind: TypespecBasic.Kind.ExplicitAuto } )
+				return Ususize();
+			return Ususize();
+		}
+
 		private Typespec? ResolveUnOp( UnOp unOp )
 		{
-			Typespec? operandType = Resolve( unOp.expr );
+			// sizeof resolves its operand through the reinterpretation; a
+			// plain value resolution would reject type-name operands first.
+			Typespec? operandType = unOp.op == Operand.SizeOf
+				? null
+				: Resolve( unOp.expr );
 
 			switch( unOp.op ) {
 				case Operand.Parens:
@@ -230,15 +247,84 @@ namespace Myll.Resolver
 				case Operand.Negation:
 					return new TypespecBasic { kind = TypespecBasic.Kind.Bool, size = 1 };
 
-			case Operand.Complement:
-				if( OperatorRules.IsScalarBitFamily( operandType ) )
-					return operandType;
+case Operand.Complement:
+			if( OperatorRules.IsScalarBitFamily( operandType ) )
+				return operandType;
 
-				return PromoteInteger( operandType );
+			return PromoteInteger( operandType );
 
-			default:
-				return null;
+		case Operand.SizeOf:
+			return ResolveSizeOf( unOp );
+
+		default:
+			return null;
+		}
+		}
+
+		/// <summary>
+		/// The sizeof reinterpretation: an operand naming a pack parameter is
+		/// the pack count (sizeof...), an operand naming a type is the type's
+		/// size, and anything else is the value's size. The result is usize.
+		/// </summary>
+		private Typespec? ResolveSizeOf( UnOp unOp )
+		{
+			// Parenthesized operands are semantically inert; unwrap them so
+			// sizeof( (T) ) reads the name itself.
+			while( unOp.expr is UnOp { op: Operand.Parens } parens )
+				unOp.expr = parens.expr;
+
+			if( unOp.expr is IdExpr id && result.TryGetResolved( id, out Decl? resolved ) ) {
+				if( resolved is TplParamDecl { isPack: true } ) {
+					unOp.sizeofKind = SizeofKind.Pack;
+					return new TypespecBasic { kind = TypespecBasic.Kind.Unsigned, size = 8 };
+				}
+
+				if( resolved is TplParamDecl or Structural or AliasDecl ) {
+					// The bare name is already a valid type spelling.
+					unOp.sizeofKind = SizeofKind.Type;
+					return new TypespecBasic { kind = TypespecBasic.Kind.Unsigned, size = 8 };
+				}
 			}
+
+			if( unOp.expr is ScopedExpr scoped ) {
+				if( result.TryGetResolved( scoped, out Decl? resolvedScoped )
+				 && resolvedScoped is TplParamDecl or Structural or AliasDecl ) {
+					unOp.sizeofKind = SizeofKind.Type;
+					unOp.sizeofType = ScopedToTypespec( scoped );
+					return new TypespecBasic { kind = TypespecBasic.Kind.Unsigned, size = 8 };
+				}
+
+				// An unresolved qualified name is a dependent type: sizeof
+				// (typename T::X) — Gen on the synthesized type emits the
+				// disambiguator.
+				if( result.TryGetResolved( scoped, out _ ) == false
+				 && ScopedToTypespec( scoped ) is Typespec nested ) {
+					unOp.sizeofKind = SizeofKind.Type;
+					unOp.sizeofType = nested;
+					return new TypespecBasic { kind = TypespecBasic.Kind.Unsigned, size = 8 };
+				}
+			}
+
+			return new TypespecBasic { kind = TypespecBasic.Kind.Unsigned, size = 8 };
+		}
+
+		private static Typespec? ScopedToTypespec( ScopedExpr scoped )
+		{
+			if( scoped.idTpls.Count == 0 )
+				return null;
+
+			// The scoped name was unresolved in expression context: it is a
+			// dependent member type. Mark it so Gen emits the 'typename'.
+			return new TypespecNested {
+				srcPos  = scoped.srcPos,
+				isDependent = true,
+				idTpls  = scoped.idTpls
+					.Select( s => new IdTplArgs {
+						id     = s.id,
+						tplArgs = s.tplArgs,
+					} )
+					.ToList(),
+			};
 		}
 
 		private Typespec? ResolveBinOp( BinOp binOp )

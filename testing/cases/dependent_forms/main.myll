@@ -1,0 +1,105 @@
+module dependent_forms;
+
+class Wrap
+{
+[pub]:
+	field int v;
+}
+
+class Outer<K>
+{
+[pub]:
+	class Inner {
+[pub]:
+		field int n;
+	}
+}
+
+// sizeof over types and packs: the spelling never writes 'typename' or the
+// second '...'; the emission adds both.
+func sizeOfBuiltin() -> usize
+{
+	return sizeof( int );
+}
+
+func sizeOfClass() -> usize
+{
+	return sizeof( Wrap );
+}
+
+func sizeOfParam<T>() -> usize
+{
+	return sizeof( T );
+}
+
+func sizeOfQualified<T>() -> usize
+{
+	return sizeof( Outer<T>::Inner );
+}
+
+func countPack<T...>( T args ) -> usize
+	{
+		return sizeof( T );
+	}
+
+// Dependent catch types: the catch parameter's type depends on a template
+// parameter; the typename appears only in the emission.
+class Host {
+[pub]:
+	class Error {
+	[pub]:
+		field int code = 7;
+	}
+}
+
+func dependentCatch<T>() -> int
+{
+	try {
+		throw Host::Error();
+	}
+	catch( T::Error e ) {
+		return e.code;
+	}
+	return 0;
+}
+
+// Non-type template parameter with a dependent declared type: <K, K::Size n>.
+class Provider {
+[pub]:
+	alias Size = i32;
+	field int marker = 3;
+}
+
+class Fixed<K, K::Size n> {
+[pub]:
+	field K[n] values;
+}
+
+func main() -> int
+{
+	// builtin and value forms
+	if( sizeof( int ) != 4 ) return 1;
+	if( sizeof( "abc" ) != 4 ) return 2;
+
+	if( sizeOfBuiltin() != 4 ) return 3;
+	if( sizeOfClass() < 2 ) return 4;
+
+	// the type meaning through a template parameter
+	if( sizeOfParam<int>() != 4 ) return 5;
+
+	// dependent qualified types carry the typename through emission
+	if( sizeOfQualified<int>() != 4 ) return 6;
+
+	// pack count: sizeof(T) over a pack parameter
+	if( countPack( 1, 2, 3 ) != 3 ) return 7;
+	if( countPack( 5 ) != 1 ) return 8;
+
+	// dependent catch type through a template parameter
+	if( dependentCatch<Host>() != 7 ) return 9;
+
+	// dependent non-type template parameter
+	var Fixed<Provider, 4> nt;
+	if( nt.values[0].marker != 3 ) return 10;
+
+	return 0;
+}

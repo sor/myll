@@ -194,10 +194,25 @@ namespace Myll.Core
 		}
 	}
 
+	/// One spelling, three meanings: the resolver picks from the operand —
+	/// a pack parameter (sizeof...), a type name (the type's size), anything
+	/// else (the value's size). Myll never writes the '...' or 'typename'.
+	public enum SizeofKind
+	{
+		Value,
+		Type,
+		Pack,
+	}
+
 	/// Unary Operation - one operand
 	public class UnOp : Expr
 	{
 		public Expr expr { get; set; } = null!;
+
+		// Set by the resolver for Operand.SizeOf only.
+		public SizeofKind sizeofKind;
+		// A synthesized type operand when the operand names a type.
+		public Typespec? sizeofType;
 
 		public override void VisitSubExprs( Action<Expr> visit )
 			=> visit( expr );
@@ -206,6 +221,16 @@ namespace Myll.Core
 		{
 			if( op == Operand.Parens )
 				return expr.Gen().Brace( true );
+
+			if( op == Operand.SizeOf ) {
+				if( sizeofKind == SizeofKind.Pack )
+					return Format( "sizeof...( {0} )", expr.Gen() );
+
+				if( sizeofKind == SizeofKind.Type && sizeofType != null )
+					return Format( "sizeof( {0} )", sizeofType.Gen() );
+
+				return Format( "sizeof( {0} )", expr.Gen() );
+			}
 
 			bool divPrecedence = IsDivergentPrecedence;
 			bool doBraceExpr = (divPrecedence || expr.IsDivergentPrecedence)
@@ -225,6 +250,19 @@ namespace Myll.Core
 				opFormat,
 				expr.Gen( doBraceExpr ) );
 		}
+	}
+
+	/// sizeof over a type spelled directly (a builtin or a dependent
+	/// qualified name that cannot parse as an expression).
+	public class SizeofType : Expr
+	{
+		public Typespec type = null!;
+
+		public override void VisitSubExprs( Action<Expr> visit )
+		{ }
+
+		public override string Gen( bool doBrace = false )
+			=> Format( "sizeof( {0} )", type.Gen() );
 	}
 
 	/// Binary Operation - two operands

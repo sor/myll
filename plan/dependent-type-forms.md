@@ -1,7 +1,9 @@
 # Dependent-Type Use Forms — sizeof(types), Dependent Catches, Dependent NTTP Types
 
-Status: **planned 2026-11-15**, not implemented. Closes the reachable gaps
-from `plan/typename-positions.md`.
+Status: **implemented 2026-11-15** (sizeof for types, dependent catches,
+dependent NTTP types); coverage in `testing/cases/dependent_forms/`.
+Deferred items listed below. Closes the reachable gaps from
+`plan/typename-positions.md`.
 
 One principle carries over from the variadic design (`plan/variadic-templates.md`):
 Myll writes the marker **once, at the declaration** (`<T...>`, `catch (T e)`,
@@ -38,21 +40,25 @@ never spells them again.
 
 - **Syntax**: unchanged — `catch ( T::Error e )` already parses (the catch
   parameter is a plain `param`), and `catch ()` remains the catch-all.
-- **First step is a probe**: declare a template with `catch (T::Error e)`,
-  instantiate, run. The emission likely already works (`Gen` puts `typename`
-  there; gcc requires it, clang tolerates bare — `plan/typename-positions.md`).
-- **Likely work**: resolver rules that assume concrete catch types (member
-  access on `e` inside the handler stays dependent until instantiation).
-- **Emission**: no new code expected — `typename T::Error` via `Gen`.
+- **Probe result**: the catch parses and emits `typename T::Error e`
+   correctly out of the box. What was missing is the member lookup on
+   dependent receivers: unresolved members on a dependent-typed receiver
+   now defer to C++ (the raw access is looked up at instantiation), with
+   one exception — a bare *pack* parameter receiver (`args.size()` on a
+   pack) stays an error, which the variadic rules reject anyway. A
+   template-body local with a dependent type (`var K k; k.member`) rides
+   the same deferral.
 
 ## 3. NTTP with a dependent declared type
 
 - **Syntax**: `<K, K::Size n>` — a non-type parameter whose declared type
   references an earlier parameter. The kind stays NonType (a named
-  parameter); today `TplParam.kind` inference assumes concrete types.
-- **Resolution**: the declared type stays symbolic; `TemplateArgFolding`
-  skips dependent positions; use-site argument validation defers to C++
-  when the type is dependent (the existing dependent-call deferral policy).
+  parameter); today `tplParam.kind` inference assumes concrete types.
+- **Resolution**: the class's template parameter list is now visited inside
+  the class scope, so a declared type naming an earlier parameter
+  (`<K, K::Size n>`) registers with a scope that sees `K` and resolves as
+  dependent. Folding and use-site validation treat it like every other
+  dependent position.
 - **Emission**: `template <typename K, typename K::Size n>` — `Gen` supplies
   the `typename` (the NTTP type position is exempt-but-allowed).
 - **Deferred**: NTTP packs (`N...`), dependent NTTP defaults, named
@@ -69,16 +75,14 @@ never spells them again.
 - `non_type_template/` extension: dependent NTTP class template with a
   concrete instantiation, folded use site.
 
-## Execution order
+## Risks (realized)
 
-1. sizeof(types) — grammar + UnOp variant + emission; self-contained.
-2. catch — probe first; expected small.
-3. NTTP — the resolver-heavy one; kind inference + folding interaction.
-
-## Risks
-
-- The sizeof type/expression ambiguity is grammar-order-sensitive; the
-  alternative order decides, so keep the typespec alternative first and
-  re-run the full suite.
-- Dependent NTTP use-site validation must not loosen concrete NTTP checks
-  (the `non_type_template_fail` markers must keep firing).
+- The sizeof grammar order matters in the *other* direction than planned:
+  the typespec alternative must come **after** the expression form, so
+  `sizeof(x)` stays an expression sizeof and only non-expression
+  spellings reach the type form.
+- A parenthesized operand (`sizeof((T))`) needed unwrapping during the
+  reinterpretation; parens are inert there.
+- The dependent-member deferral initially suppressed the variadic pack
+  rules (`args.size()`); pack-parameter receivers stay errors while every
+  other dependent receiver defers.

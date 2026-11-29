@@ -52,6 +52,12 @@ namespace Myll
 			return ret;
 		}
 
+		public override Expr VisitSizeofTypeExpr( SizeofTypeExprContext c )
+			=> new SizeofType {
+				type = VisitTypespec( c.typespec() ),
+				srcPos = c.ToSrcPos(),
+			};
+
 		public override Expr VisitPostExpr( PostExprContext c )
 		{
 			Expr ret;

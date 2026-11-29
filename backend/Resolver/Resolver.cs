@@ -3623,6 +3623,23 @@ if( !TryGetMemberAccessBaseType(
 				if( result.Members.ContainsKey( member ) )
 					continue;
 
+				// A dependent receiver (a type naming members of an unknown
+				// specialization, e.g. a catch parameter of type T::Error)
+				// defers to C++: the emitted raw member access is looked up
+				// at instantiation, like dependent calls defer. A pack
+				// parameter receiver (args.size() on a pack) stays an error.
+				Typespec? receiverType = typeResolver.Resolve( unresolved.Node.left );
+				if( receiverType is TypespecNested dependentReceiver
+				 && dependentReceiver.IsDependentType() ) {
+					Decl? paramDecl = dependentReceiver.resolvedDecl;
+					if( paramDecl == null && dependentReceiver.idTpls.Count == 1 )
+						result.TryGetResolved( dependentReceiver, out paramDecl );
+					// A pack parameter receiver (args.size() on a pack) stays
+					// an error; every other dependent receiver defers.
+					if( paramDecl is not TplParamDecl { isPack: true } )
+						continue;
+				}
+
 					string? typeName = null;
 					if( TryGetMemberAccessBaseType(
 							unresolved.Node.left,

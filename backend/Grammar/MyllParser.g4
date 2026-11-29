@@ -397,6 +397,10 @@ expr		:	(idTplArgs	SCOPE)+	idTplArgs	# ScopedExpr
 				|	DELETE	( ary='['']' )?
 				|	preOP
 				)						expr	# PreExpr
+			| // sizeof over a type: placed after the expression form, so
+			// sizeof(x) stays an expression sizeof, and only non-expression
+			// spellings (builtins, ...) reach it.
+				SIZEOF	LPAREN	typespec	RPAREN	# SizeofTypeExpr
 			|	expr	memAccPtrOP		expr	# MemPtrExpr // this visitor is unused
 			| <assoc=right>
 				expr	powOP			expr	# PowExpr
