@@ -20,7 +20,7 @@ imports		:	IMPORT importName (COMMA importName)* COMMA? SEMI;
 importName	:	namedImport
 			|	systemImport
 			|	localImport;
-namedImport	: id;
+namedImport	:	id;
 systemImport:	LT (~GT)+ GT;
 localImport	:	STRING_LIT;
 
@@ -175,9 +175,9 @@ defStmt		:	declUsing
 			|	stmtDoWhile
 			|	stmtTimes
 			|	stmtTryCatch
-			| stmtReturn
-			| stmtFlowIf
-			| stmtThrow
+			|	stmtReturn
+			|	stmtFlowIf
+			|	stmtThrow
 			|	stmtBreak
 			|	stmtContinue
 			|	stmtAssign
@@ -198,7 +198,10 @@ stmtFor		:	FOR		LPAREN	init=stmt	// TODO: add syntax for( a : b )
 							cond=expr?	SEMI
 							iter=expr?	RPAREN	body=stmt	// assignment???
 				(ELSE		els=stmt)?;
-stmtRangeFor:	FOR		LPAREN	varKind=kindOfVar?	varType=typespec	varName=id	COLON	range=expr	RPAREN	body=stmt
+stmtRangeFor:	FOR		LPAREN
+							varKind=kindOfVar?	varType=typespec	varName=id
+							COLON	range=expr
+						RPAREN	body=stmt
 				(ELSE		els=stmt)?;
 stmtWhile	:	WHILE	LPAREN	cond=expr	RPAREN	body=stmt
 				(ELSE		els=stmt)?;
@@ -207,26 +210,26 @@ stmtDoWhile	:	DO				body=stmt
 stmtTimes	:	DO? 			count=expr	TIMES
 				(name=id ((PLUS|MINUS) INTEGER_LIT)? )? body=stmt;
 
-stmtTryCatch:	TRY                     	stmt	catchClause+;
-catchClause	:	CATCH	LPAREN	param?	RPAREN	stmt;
+stmtTryCatch	:	TRY                     	stmt	catchClause+;
+catchClause		:	CATCH	LPAREN	param?	RPAREN	stmt;
 
-stmtReturn	: RETURN		expr?							SEMI;
-stmtFlowIf	: DO RETURN	expr?	IF LPAREN expr RPAREN	SEMI
-			| DO BREAK	INTEGER_LIT?	IF LPAREN expr RPAREN	SEMI
-			| DO CONTINUE	INTEGER_LIT?	IF LPAREN expr RPAREN	SEMI
-			| DO THROW	expr?	IF LPAREN expr RPAREN	SEMI;
-stmtThrow	:	THROW		expr							SEMI;
-stmtBreak	:	BREAK		INTEGER_LIT?					SEMI;
-stmtContinue:	CONTINUE	INTEGER_LIT?					SEMI;
-stmtContinue2:	CONTINUE	(CASE expr|DEFAULT|ELSE)		SEMI;
+stmtReturn		:	RETURN		expr?									SEMI;
+stmtFlowIf		:	DO RETURN	expr?			IF LPAREN expr RPAREN	SEMI
+				|	DO BREAK	INTEGER_LIT?	IF LPAREN expr RPAREN	SEMI
+				|	DO CONTINUE	INTEGER_LIT?	IF LPAREN expr RPAREN	SEMI
+				|	DO THROW	expr?			IF LPAREN expr RPAREN	SEMI;
+stmtThrow		:	THROW		expr									SEMI;
+stmtBreak		:	BREAK		INTEGER_LIT?							SEMI;
+stmtContinue	:	CONTINUE	INTEGER_LIT?							SEMI;
+stmtContinue2	:	CONTINUE	(CASE expr|DEFAULT|ELSE)				SEMI;
 // or goto like in C#?
 
-stmtAssign	:	expr	(assignOP		expr)+	SEMI;
-stmtAggregate:	expr	aggrAssignOP	expr	SEMI;
+stmtAssign		:	expr	(assignOP		expr)+	SEMI;
+stmtAggregate	:	expr	aggrAssignOP	expr	SEMI;
 
-stmtDefer	:	DEFER	stmt;
-stmtExpr	:	expr	SEMI;
-stmtEmpty	:	SEMI;
+stmtDefer		:	DEFER	stmt;
+stmtExpr		:	expr	SEMI;
+stmtEmpty		:	SEMI;
 
 
 // EXPRs
@@ -234,11 +237,11 @@ stmtEmpty	:	SEMI;
 // ...
 
 
-kindOfStruct:	v=(	STRUCT	|	CLASS	|	UNION	);
-kindOfFunc	:	v=(	FUNC	|	PROC	|	METHOD	);
-kindOfVar	:	v=(	VAR		|	FIELD	|	CONST	|	LET	);
+kindOfStruct	:	v=(	STRUCT	|	CLASS	|	UNION	);
+kindOfFunc		:	v=(	FUNC	|	PROC	|	METHOD	);
+kindOfVar		:	v=(	VAR		|	FIELD	|	CONST	|	LET	);
 
-kindOfPassing:	v=(	COPY	|	MOVE	|	FORWARD	|	INITLIST	);
+kindOfPassing	:	v=(	COPY	|	MOVE	|	FORWARD	|	INITLIST	);
 
 
 // The great reordering Part 2, everything below still TODO
@@ -282,24 +285,24 @@ typeId		:	ID | STRING;
 idOrLit		:	id | lit | CLASS;
 
 // +++ handled
-specialType	:	v=( AUTO | VOID | BOOL );
-charType	:	v=( CHAR | CODEPOINT );
-floatingType:	v=( FLOAT | F128 | F64 | F32 | F16 ); // 80 and 96 bit?
-binaryType	:	v=( BYTE | BINT | B64 | B32 | B16 | B8 );
-signedIntType:	v=( INT  | ISIZE | I64 | I32 | I16 | I8 );
-unsignIntType: 	v=( UINT | USIZE | U64 | U32 | U16 | U8 );
+specialType		:	v=( AUTO | VOID | BOOL );
+charType		:	v=( CHAR | CODEPOINT );
+floatingType	:	v=( FLOAT | F128 | F64 | F32 | F16 ); // 80 and 96 bit?
+binaryType		:	v=( BYTE | BINT | B64 | B32 | B16 | B8 );
+signedIntType	:	v=( INT  | ISIZE | I64 | I32 | I16 | I8 );
+unsignIntType	:	v=( UINT | USIZE | U64 | U32 | U16 | U8 );
 
-qual		:	v=( CONST | MUTABLE | VOLATILE | STABLE );
+qual			:	v=( CONST | MUTABLE | VOLATILE | STABLE );
 
-typePtr		:	qual*
+typePtr			:	qual*
 				(	ptr=( DBL_AMP | AMP | STAR | PTR_TO_ARY )
 				|	ary=( AT_LBRACK | LBRACK ) expr? RBRACK )
-				suffix=( EM | PLUS | QM )?;
+					suffix=( EM | PLUS | QM )?;
 
-idTplArgs	:	id	tplArgs?;
+idTplArgs		:	id	tplArgs?;
 typeIdTplArgs	:	typeId	tplArgs?;
 
-typespec	:	qual*
+typespec		:	qual*
 				(	typespecBasic	typePtr*
 				|	initlistType	typePtr*
 				|	FUNC			typePtr*	typespecFunc
@@ -324,32 +327,32 @@ typespecsNested	:	typespecNested (COMMA typespecNested)* COMMA?;
 
 // --- handled
 
-arg			:	(id COLON)? expr;
-args		:	arg (COMMA arg)* COMMA?;
-funcCall	:	ary=( QM_LPAREN | LPAREN )	args?	RPAREN;
-indexCall	:	ary=( QM_LBRACK | LBRACK )	args	RBRACK;
+arg				:	(id COLON)? expr;
+args			:	arg (COMMA arg)* COMMA?;
+funcCall		:	ary=( QM_LPAREN | LPAREN )	args?	RPAREN;
+indexCall		:	ary=( QM_LBRACK | LBRACK )	args	RBRACK;
 
-param		:	VAR?	typespec	id?;
-funcTypeDef	:	LPAREN	(param (COMMA param)* COMMA?)?	RPAREN;
+param			:	VAR?	typespec	id?;
+funcTypeDef		:	LPAREN	(param (COMMA param)* COMMA?)?	RPAREN;
 
 // can't contain expr, will fck up through idTplArgs with multiple templates (e.g. op | from enums)
-tplArg		:	typespec	|	expr;	// typespec first: bare ids stay type args; literals and folded arithmetic parse as expr
-tplArgs		:	LT	tplArg	(COMMA tplArg)*	COMMA?	GT;
-tplParam	:	id TRP_POINT?				# TypeTplParam
-			|	typespec	id				# NonTypeTplParam
-			;
-tplParams	:	LT	tplParam	(COMMA tplParam)*	COMMA?	GT;
+tplArg			:	typespec	|	expr;	// typespec first: bare ids stay type args; literals and folded arithmetic parse as expr
+tplArgs			:	LT	tplArg	(COMMA tplArg)*	COMMA?	GT;
+tplParam		:	id TRP_POINT?				# TypeTplParam
+				|	typespec	id				# NonTypeTplParam
+				;
+tplParams		:	LT	tplParam	(COMMA tplParam)*	COMMA?	GT;
 // specialization bindings: named, in primary declaration order ( pi<T=int> ).
 // The "name everything" form also lists unbound parameters bare ( q<T, U=int> );
 // an all-bare list parses as tplParams, the primary declaration.
-tplSpec	:	LT	tplSpecEntry	(COMMA tplSpecEntry)*	COMMA?	GT;
+tplSpec			:	LT	tplSpecEntry	(COMMA tplSpecEntry)*	COMMA?	GT;
 tplSpecEntry	:	tplBind
-			|	id				// unbound placeholder
-			;
+				|	id				// unbound placeholder
+				;
 // Unmarked bindings on a declaration declare a primary with defaults; the
 // non-type spelling ( int N=5 ) carries the declared type.
-tplBind	:	id	ASSIGN	(typespec	|	expr)	# TypeTplBind
-		|	typespec	id	ASSIGN	expr		# NonTypeTplBind;
+tplBind			:	id	ASSIGN	(typespec	|	expr)	# TypeTplBind
+				|	typespec	id	ASSIGN	expr		# NonTypeTplBind;
 //tplParams2	:	LT	cs[id]							GT;
 //cs[object id] returns [object[] ret]:	ret+=id (COMMA ret+=id)* COMMA?;
 
@@ -371,8 +374,8 @@ capture		:	LBRACK	args?	RBRACK;
 
 // TODO REMOVE THEM ALL, IN CODE TOO
 //					xxx
-//preOpExpr	:	preOP;
-//castExpr	:	(MOVE|LPAREN (QM|EM)? typespec RPAREN);
+//preOpExpr		:	preOP;
+//castExpr		:	(MOVE|LPAREN (QM|EM)? typespec RPAREN);
 //sizeofExpr	:	SIZEOF;
 //deleteExpr	:	DELETE	(ary='['']')?;
 
@@ -385,7 +388,7 @@ expr		:	(idTplArgs	SCOPE)+	idTplArgs	# ScopedExpr
 					|	memAccOP	idTplArgs )	# PostExpr
 			| // can not even be associative without a contained expr
 				NEW	typespec?	funcCall?		# NewExpr
-			| // inherently <assoc=right>, so no need to tell ANTLR
+				| // inherently <assoc=right>, so no need to tell ANTLR
 				(	LPAREN
 					(	COPY // cast that forces a copy?
 					|	MOVE
@@ -393,14 +396,11 @@ expr		:	(idTplArgs	SCOPE)+	idTplArgs	# ScopedExpr
 					|	(PLUS|MINUS) cv=(CONST|VOLATILE)
 					|	(QM|MINUS|EM|EM EM)? typespec
 					) RPAREN
-				|	SIZEOF
 				|	DELETE	( ary='['']' )?
 				|	preOP
 				)						expr	# PreExpr
-			| // sizeof over a type: placed after the expression form, so
-			// sizeof(x) stays an expression sizeof, and only non-expression
-			// spellings (builtins, ...) reach it.
-				SIZEOF	LPAREN	typespec	RPAREN	# SizeofTypeExpr
+			| // sizeof: mandatory parens; the operand is the ( expr | typespec ) choice
+				SIZEOF	LPAREN	( expr | typespec )	RPAREN	# SizeofExpr
 			|	expr	memAccPtrOP		expr	# MemPtrExpr // this visitor is unused
 			| <assoc=right>
 				expr	powOP			expr	# PowExpr
@@ -423,10 +423,10 @@ expr		:	(idTplArgs	SCOPE)+	idTplArgs	# ScopedExpr
 				THROW	expr					# ThrowExpr		// Good or not?
 			|	kindOfFunc capture? tplParams? funcTypeDef?
 				(RARROW typespec)?	funcBody	# LambdaExpr	// TODO
-		|	LPAREN	expr	RPAREN			# ParenExpr
-		|	LBRACK	args?	RBRACK			# InitListExpr
-		|	wildId							# WildIdExpr
-		|	lit								# LiteralExpr	// TODO
+			|	LPAREN	expr	RPAREN			# ParenExpr
+			|	LBRACK	args?	RBRACK			# InitListExpr
+			|	wildId							# WildIdExpr
+			|	lit								# LiteralExpr	// TODO
 			|	idTplArgs						# IdTplExpr		// same as rule 1 ?
 			;
 

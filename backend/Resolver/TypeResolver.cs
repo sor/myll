@@ -47,21 +47,21 @@ namespace Myll.Resolver
 		private Typespec? ResolveCore( Expr expr )
 		{
 			return expr switch {
-Literal lit                         => ResolveLiteral( lit ),
-			SelfExpr self                       => self.Type,
-			ThisExpr thisExpr                   => thisExpr.Type,
-			IdExpr id                           => ResolveId( id ),
-			ScopedExpr scoped                   => ResolveScoped( scoped ),
-			SizeofType sizeofType               => ResolveSizeofType( sizeofType.type ),
-			FuncCallExpr call                   => ResolveFuncCall( call ),
-				CastExpr cast                       => ResolveCast( cast ),
-				UnOp unOp                           => ResolveUnOp( unOp ),
-				BinOp binOp                         => ResolveBinOp( binOp ),
-				TernOp ternOp                       => ResolveTernOp( ternOp ),
-				NewExpr newExpr                     => ResolveNew( newExpr ),
-				InitListExpr initList               => ResolveInitList( initList ),
-				Lambda lambda                       => ResolveLambda( lambda ),
-				_                                   => null,
+				Literal      lit        => ResolveLiteral( lit ),
+				SelfExpr     self       => self.Type,
+				ThisExpr     thisExpr   => thisExpr.Type,
+				IdExpr       id         => ResolveId( id ),
+				ScopedExpr   scoped     => ResolveScoped( scoped ),
+				SizeofType   sizeofType => ResolveSizeofType( sizeofType.type ),
+				FuncCallExpr call       => ResolveFuncCall( call ),
+				CastExpr     cast       => ResolveCast( cast ),
+				UnOp         unOp       => ResolveUnOp( unOp ),
+				BinOp        binOp      => ResolveBinOp( binOp ),
+				TernOp       ternOp     => ResolveTernOp( ternOp ),
+				NewExpr      newExpr    => ResolveNew( newExpr ),
+				InitListExpr initList   => ResolveInitList( initList ),
+				Lambda       lambda     => ResolveLambda( lambda ),
+				_                       => null,
 			};
 		}
 
@@ -232,14 +232,13 @@ Literal lit                         => ResolveLiteral( lit ),
 				case Operand.PostDecr:
 					return operandType;
 
-			case Operand.Dereference:
-				if( operandType != null
-				 && OperatorResolver.TryGetOperatorReturnType(
-				 	operandType, "operator*", result, out Typespec? starReturnType ) )
-					return starReturnType;
+				case Operand.Dereference:
+					if( operandType != null
+					 && OperatorResolver.TryGetOperatorReturnType(
+					 	operandType, "operator*", result, out Typespec? starReturnType ) )
+						return starReturnType;
 
-				return StripOutermostPointer( operandType );
-
+					return StripOutermostPointer( operandType );
 
 				case Operand.AddressOf:
 					return AddRawPointer( operandType );
@@ -247,18 +246,18 @@ Literal lit                         => ResolveLiteral( lit ),
 				case Operand.Negation:
 					return new TypespecBasic { kind = TypespecBasic.Kind.Bool, size = 1 };
 
-case Operand.Complement:
-			if( OperatorRules.IsScalarBitFamily( operandType ) )
-				return operandType;
+				case Operand.Complement:
+					if( OperatorRules.IsScalarBitFamily( operandType ) )
+						return operandType;
 
-			return PromoteInteger( operandType );
+					return PromoteInteger( operandType );
 
-		case Operand.SizeOf:
-			return ResolveSizeOf( unOp );
+				case Operand.SizeOf:
+					return ResolveSizeOf( unOp );
 
-		default:
-			return null;
-		}
+				default:
+					return null;
+			}
 		}
 
 		/// <summary>
@@ -488,9 +487,9 @@ case Operand.Complement:
 		private Typespec? ResolveDeclValueType( Decl? decl )
 		{
 			return decl switch {
-				VarDecl vd                => vd.type,
-				Func func                 => func.retType,
-				AliasDecl alias           => alias.type,
+				VarDecl      vd           => vd.type,
+				Func         func         => func.retType,
+				AliasDecl    alias        => alias.type,
 				TplParamDecl tpl
 					when tpl.kind == TplParamKind.NonType => tpl.type,
 				_                         => null,
@@ -513,8 +512,8 @@ case Operand.Complement:
 				if( d1 is Structural s1 )
 					return ClassValueType( s1, new[] { id.idTplArgs } );
 
-			if( d1 is AliasDecl alias1
-			 && ConversionRules.UnwrapAlias( alias1.type, result ) is TypespecNested aliasNested1 ) {
+				if( d1 is AliasDecl alias1
+				 && ConversionRules.UnwrapAlias( alias1.type, result ) is TypespecNested aliasNested1 ) {
 					return ClassValueType( (Structural)aliasNested1.resolvedDecl!, aliasNested1.idTpls );
 				}
 			}
@@ -528,9 +527,9 @@ case Operand.Complement:
 				if( d2 is Structural s2 )
 					return ClassValueType( s2, scoped.idTpls );
 
-			if( d2 is AliasDecl alias2
-			 && ConversionRules.UnwrapAlias( alias2.type, result ) is TypespecNested aliasNested2 ) {
-					return ClassValueType( (Structural)aliasNested2.resolvedDecl!, aliasNested2.idTpls );
+				if( d2 is AliasDecl alias2
+				 && ConversionRules.UnwrapAlias( alias2.type, result ) is TypespecNested aliasNested2 ) {
+						return ClassValueType( (Structural)aliasNested2.resolvedDecl!, aliasNested2.idTpls );
 				}
 			}
 

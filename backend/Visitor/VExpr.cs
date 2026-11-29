@@ -52,12 +52,6 @@ namespace Myll
 			return ret;
 		}
 
-		public override Expr VisitSizeofTypeExpr( SizeofTypeExprContext c )
-			=> new SizeofType {
-				type = VisitTypespec( c.typespec() ),
-				srcPos = c.ToSrcPos(),
-			};
-
 		public override Expr VisitPostExpr( PostExprContext c )
 		{
 			Expr ret;
@@ -125,6 +119,25 @@ namespace Myll
 
 			MarkCtadPending( ret.type, null, isDirectConstruct: true );
 			return ret;
+		}
+
+		public override Expr VisitSizeofExpr( SizeofExprContext c )
+		{
+			// The operand is the parenthesized ( expr | typespec ) choice: an
+			// expression carries the reinterpretation, a type is the direct
+			// type spelling.
+			Expr? operand = c.expr()?.Visit( Context );
+			if( operand != null )
+				return new UnOp {
+					op     = Operand.SizeOf,
+					expr   = operand,
+					srcPos = c.ToSrcPos(),
+				};
+
+			return new SizeofType {
+				type   = VisitTypespec( c.typespec() ),
+				srcPos = c.ToSrcPos(),
+			};
 		}
 
 		public override Expr VisitPreExpr( PreExprContext c )
@@ -204,12 +217,6 @@ namespace Myll
 			else if( c.preOP() != null ) {
 				ret = new UnOp {
 					op   = c.preOP().v.ToPreOp(),
-					expr = expr,
-				};
-			}
-			else if( c.SIZEOF() != null ) {
-				ret = new UnOp {
-					op   = Operand.SizeOf,
 					expr = expr,
 				};
 			}
